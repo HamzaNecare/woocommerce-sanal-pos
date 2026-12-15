@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnDeprecation="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+        <testsuite name="sandbox">
+            <directory>tests/Sandbox</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>plugin/pos-router/src/Core</directory>
+            <directory>plugin/pos-router/src/Http</directory>
+            <directory>plugin/pos-router/src/Provider</directory>
+        </include>
+    </source>
+</phpunit>

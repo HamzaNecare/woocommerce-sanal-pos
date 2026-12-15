@@ -1,0 +1,37 @@
+{
+    "name": "hamzanecare/woocommerce-sanal-pos",
+    "description": "WooCommerce için birden fazla sanal POS'u yöneten ödeme eklentisi ve 3D Secure destekli sahte banka API'si.",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "PosRouter\\": "plugin/pos-router/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MockBank\\": "mock-bank/src/",
+            "PosRouter\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    }
+}

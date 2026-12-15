@@ -1,0 +1,132 @@
+# Yerel geliştirme ortamı. Buradaki şifreler yalnızca kendi bilgisayarın içindir.
+name: woocommerce-sanal-pos
+
+x-bank: &bank
+  image: php:8.3-cli
+  command: php -S 0.0.0.0:8080 -t /app/public /app/public/index.php
+  volumes:
+    - ./mock-bank:/app:ro
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-local-db}
+  WORDPRESS_DEBUG: "1"
+  WORDPRESS_CONFIG_EXTRA: |
+    define('DISABLE_WP_CRON', true);
+    define('WP_MEMORY_LIMIT', '512M');
+    define('WP_DEBUG_LOG', true);
+    define('WP_DEBUG_DISPLAY', false);
+
+x-iyzico: &iyzico
+  IYZICO_API_KEY: ${IYZICO_API_KEY:-}
+  IYZICO_SECRET_KEY: ${IYZICO_SECRET_KEY:-}
+
+x-shop-settings: &shop-settings
+  WC_VERSION: ${WC_VERSION:-11.3.2}
+  WP_URL: http://localhost:${SHOP_PORT:-8080}
+  WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+  WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-local-admin}
+  BANK_A_SECRET: ${BANK_A_SECRET:-local-secret-a}
+  BANK_B_SECRET: ${BANK_B_SECRET:-local-secret-b}
+  BANK_A_PORT: ${BANK_A_PORT:-8091}
+  BANK_B_PORT: ${BANK_B_PORT:-8092}
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:-local-db}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  shop:
+    image: wordpress:7.2-php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SHOP_PORT:-8080}:80"
+    environment: *wp-env
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/pos-router:/var/www/html/wp-content/plugins/pos-router:ro
+
+  # WordPress'i, WooCommerce'i ve örnek mağazayı kurar, sonra zamanlanmış görevleri çalıştırır.
+  worker:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+      shop:
+        condition: service_started
+    entrypoint: ["sh", "/docker/worker.sh"]
+    environment:
+      <<: [*wp-env, *shop-settings, *iyzico]
+      HOME: /tmp
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/pos-router:/var/www/html/wp-content/plugins/pos-router:ro
+      - ./docker:/docker:ro
+
+  bank-a:
+    <<: *bank
+    ports:
+      - "127.0.0.1:${BANK_A_PORT:-8091}:8080"
+    environment:
+      BANK_NAME: Mavi Banka
+      BANK_COLOR: "#1f4e79"
+      BANK_PUBLIC_URL: http://localhost:${BANK_A_PORT:-8091}
+      BANK_MERCHANT_ID: demo-shop
+      BANK_SECRET: ${BANK_A_SECRET:-local-secret-a}
+      BANK_OWN_BINS: "45000001"
+      BANK_TEST_CONTROL: "1"
+
+  bank-b:
+    <<: *bank
+    ports:
+      - "127.0.0.1:${BANK_B_PORT:-8092}:8080"
+    environment:
+      BANK_NAME: Yeşil Banka
+      BANK_COLOR: "#1e6b45"
+      BANK_PUBLIC_URL: http://localhost:${BANK_B_PORT:-8092}
+      BANK_MERCHANT_ID: demo-shop
+      BANK_SECRET: ${BANK_B_SECRET:-local-secret-b}
+      BANK_OWN_BINS: "54000002"
+      BANK_TEST_CONTROL: "1"
+
+  composer:
+    image: composer:2
+    profiles: [tools]
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: install
+
+  tests:
+    image: php:8.3-cli
+    profiles: [tools]
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: php vendor/bin/phpunit
+    environment: *iyzico
+
+volumes:
+  db:
+  wordpress:

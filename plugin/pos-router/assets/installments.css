@@ -1,0 +1,15 @@
+.pos-router-plans { margin: 16px 0; max-width: 560px; }
+.pos-router-plans summary { cursor: pointer; font-weight: 600; }
+.pos-router-plans summary:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.pos-router-plans table { width: 100%; margin: 12px 0 8px; border-collapse: collapse; font-size: .9375em; font-variant-numeric: tabular-nums; }
+.pos-router-plans th, .pos-router-plans td { padding: 8px 12px 8px 0; border: 0; border-bottom: 1px solid #c4cad1; text-align: left; vertical-align: top; }
+.pos-router-plans :is(th, td):not(:last-child) { white-space: nowrap; }
+.pos-router-plans p { margin: 0; font-size: .875em; }
+/* Dar ekranda banka adları kendi satırına iner, tablo sayfadan taşmaz. */
+@media (max-width: 480px) {
+    .pos-router-plans tr { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #c4cad1; }
+    .pos-router-plans :is(th, td) { padding: 8px 0; border: 0; }
+    .pos-router-plans thead th:last-child { display: none; }
+    .pos-router-plans td:last-child { grid-column: 1 / -1; padding-top: 0; font-size: .9375em; }
+    .pos-router-plans td:last-child::before { content: "Kartlar: "; }
+}

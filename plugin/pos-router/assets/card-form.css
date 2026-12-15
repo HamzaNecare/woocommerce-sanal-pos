@@ -1,0 +1,25 @@
+.pos-router { max-width: 440px; }
+.pos-router__field { margin: 0 0 16px; }
+.pos-router__field label { display: block; margin-bottom: 6px; font-weight: 600; }
+.pos-router__field input {
+    width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-variant-numeric: tabular-nums;
+    border: 1px solid #767d86; border-radius: 6px; background: #fff; color: #1b2430;
+}
+.pos-router__field input[aria-invalid="true"] { border-color: #b3261e; }
+.pos-router__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+.pos-router__installments { margin: 0 0 16px; padding: 0; border: 0; }
+.pos-router__installments legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.pos-router__installments label {
+    display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin: 0 0 6px;
+    border: 1px solid #c4cad1; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.pos-router__installments small { display: block; font-size: .8125em; opacity: .8; }
+.pos-router__installments label:has(:checked) { background: #eef4fb; color: #1b2430; }
+.pos-router button[type="submit"] { width: 100%; }
+.pos-router button[disabled] { opacity: .6; cursor: progress; }
+.pos-router :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.pos-router__error { margin: 0 0 16px; padding: 12px; border-radius: 6px; background: #fdecea; color: #8c1d13; }
+.pos-router__hosted { margin: 0 0 16px; }
+.pos-router__hosted:empty { display: none; }
+.pos-router__note { margin-top: 10px; font-size: .875em; }
+@media (max-width: 360px) { .pos-router__row { grid-template-columns: 1fr; gap: 0; } }
